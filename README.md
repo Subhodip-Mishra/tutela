@@ -7,19 +7,17 @@ The current release version is `v0.2.0` (shown by `tutela version` and `tutela -
 
 ## One-Line Install
 
-Replace `YOUR_GITHUB_USER` (or set `TUTELA_REPO=<owner>/<repo>`):
-
 **macOS / Linux:**
 ```sh
-curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USER/tutela/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Subhodip-Mishra/tutela/main/scripts/install.sh | sh
 ```
 
 **Windows (PowerShell):**
 ```powershell
-irm https://raw.githubusercontent.com/YOUR_GITHUB_USER/tutela/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/Subhodip-Mishra/tutela/main/scripts/install.ps1 | iex
 ```
 
-Both installers verify the release SHA-256 against `checksums.txt` before extracting, install to `~/.local/bin/tutela` (or `%LOCALAPPDATA%\tutela\bin\tutela.exe`), update user `PATH`, and run `tutela version`.
+Both installers verify the release SHA-256 against `checksums.txt` before extracting, install to `~/.local/bin/tutela` (or `%LOCALAPPDATA%\tutela\bin\tutela.exe`), update user `PATH`, and run `tutela version`. Override `TUTELA_REPO` to install from a fork.
 
 ## Build and run
 

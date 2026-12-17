@@ -1,11 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$TutelaRepo = if ($env:TUTELA_REPO) { $env:TUTELA_REPO } else { "YOUR_GITHUB_USER/tutela" }
+$TutelaRepo = if ($env:TUTELA_REPO) { $env:TUTELA_REPO } else { "Subhodip-Mishra/tutela" }
 $InstallDir = if ($env:TUTELA_INSTALL_DIR) { $env:TUTELA_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "tutela\bin" }
-
-if ($TutelaRepo -eq "YOUR_GITHUB_USER/tutela") {
-    Write-Warning "TUTELA_REPO is set to placeholder 'YOUR_GITHUB_USER/tutela'. Set `$env:TUTELA_REPO or update scripts/install.ps1."
-}
 
 function Get-TutelaArch {
     $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()

@@ -1,13 +1,8 @@
 #!/usr/bin/env sh
 set -eu
 
-TUTELA_REPO="${TUTELA_REPO:-YOUR_GITHUB_USER/tutela}"
+TUTELA_REPO="${TUTELA_REPO:-Subhodip-Mishra/tutela}"
 INSTALL_DIR="${TUTELA_INSTALL_DIR:-$HOME/.local/bin}"
-
-if [ "$TUTELA_REPO" = "YOUR_GITHUB_USER/tutela" ]; then
-  echo "Warning: TUTELA_REPO is set to placeholder 'YOUR_GITHUB_USER/tutela'." >&2
-  echo "Set TUTELA_REPO=<owner/repo> or update scripts/install.sh before running." >&2
-fi
 
 detect_os() {
   case "$(uname -s)" in

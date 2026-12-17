@@ -38,6 +38,7 @@ archives:
           - zip
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files:
+      - LICENSE
       - README.md
 
 checksum:
@@ -76,5 +77,5 @@ release:
     ## Tutela {{ .Tag }}
 
     Install in one command (verify SHA-256 checksums automatically):
-    - **macOS / Linux**: `curl -fsSL https://raw.githubusercontent.com/{{ .Env.GITHUB_REPOSITORY }}/main/scripts/install.sh | sh`
-    - **Windows (PowerShell)**: `irm https://raw.githubusercontent.com/{{ .Env.GITHUB_REPOSITORY }}/main/scripts/install.ps1 | iex`
+    - **macOS / Linux**: `curl -fsSL https://raw.githubusercontent.com/Subhodip-Mishra/tutela/main/scripts/install.sh | sh`
+    - **Windows (PowerShell)**: `irm https://raw.githubusercontent.com/Subhodip-Mishra/tutela/main/scripts/install.ps1 | iex`
