@@ -1,0 +1,167 @@
+?   	github.com/subhodip/tutela	[no test files]
+=== RUN   TestCLIInitCheckpointStatusAndUndo
+--- PASS: TestCLIInitCheckpointStatusAndUndo (0.72s)
+=== RUN   TestVersionFlagUsesSharedReleaseVersion
+--- PASS: TestVersionFlagUsesSharedReleaseVersion (0.00s)
+=== RUN   TestInitSkipsHooksWithoutTTYAndHonorsFlags
+--- PASS: TestInitSkipsHooksWithoutTTYAndHonorsFlags (0.16s)
+=== RUN   TestInitDefaultYesPromptChoices
+--- PASS: TestInitDefaultYesPromptChoices (0.00s)
+=== RUN   TestDisasterRecoveryRestoresWipedProjectAndEnv
+--- PASS: TestDisasterRecoveryRestoresWipedProjectAndEnv (0.68s)
+=== RUN   TestPostgresDropTableRestoredByUndoWithLocalMockHarness
+--- PASS: TestPostgresDropTableRestoredByUndoWithLocalMockHarness (4.09s)
+=== RUN   TestPostgresDroppedTableRestoredWhenTestURLIsSet
+    disaster_recovery_test.go:101: TEST_POSTGRES_URL is unset; local mock harness covers pg_dump/pg_restore flow
+--- SKIP: TestPostgresDroppedTableRestoredWhenTestURLIsSet (0.00s)
+=== RUN   TestNodeScriptDeletesSrcAndUndoRestoresIt
+--- PASS: TestNodeScriptDeletesSrcAndUndoRestoresIt (0.84s)
+=== RUN   TestEndToEndRecoveryAndSelfProtectionProof
+--- PASS: TestEndToEndRecoveryAndSelfProtectionProof (0.67s)
+=== RUN   TestDiffAndCleanRestore
+--- PASS: TestDiffAndCleanRestore (0.73s)
+=== RUN   TestHookInstallerMergesAndUninstallsOnlyTutelaEntry
+--- PASS: TestHookInstallerMergesAndUninstallsOnlyTutelaEntry (0.02s)
+=== RUN   TestRestorePreservesTargetWithRetentionLimitOne
+--- PASS: TestRestorePreservesTargetWithRetentionLimitOne (0.62s)
+=== RUN   TestCursorHookCheckpointsBeforeDestructiveShell
+--- PASS: TestCursorHookCheckpointsBeforeDestructiveShell (0.38s)
+=== RUN   TestClaudeHookDeniesProductionCommand
+--- PASS: TestClaudeHookDeniesProductionCommand (0.02s)
+=== RUN   TestHookBlocksRawEnvironmentReads
+--- PASS: TestHookBlocksRawEnvironmentReads (0.00s)
+PASS
+ok  	github.com/subhodip/tutela/cmd	11.538s
+=== RUN   TestLoadResolvesSecretEnvironmentReferences
+--- PASS: TestLoadResolvesSecretEnvironmentReferences (0.01s)
+=== RUN   TestLoadRejectsUnsetSecretReference
+--- PASS: TestLoadRejectsUnsetSecretReference (0.02s)
+=== RUN   TestDefaultsIncludeCheckpointRetention
+--- PASS: TestDefaultsIncludeCheckpointRetention (0.00s)
+=== RUN   TestSnowDefaultsEnabledAndCanBeDisabled
+--- PASS: TestSnowDefaultsEnabledAndCanBeDisabled (0.01s)
+=== RUN   TestSnapshotTimeoutDefaultsAndValidation
+--- PASS: TestSnapshotTimeoutDefaultsAndValidation (0.01s)
+PASS
+ok  	github.com/subhodip/tutela/internal/config	0.484s
+=== RUN   TestDestructiveCommand
+=== RUN   TestDestructiveCommand/rm
+=== RUN   TestDestructiveCommand/git
+=== RUN   TestDestructiveCommand/docker
+=== RUN   TestDestructiveCommand/terraform
+=== RUN   TestDestructiveCommand/git.exe
+=== RUN   TestDestructiveCommand/Remove-Item
+=== RUN   TestDestructiveCommand/docker#01
+=== RUN   TestDestructiveCommand/go
+=== RUN   TestDestructiveCommand/psql
+=== RUN   TestDestructiveCommand/npm
+=== RUN   TestDestructiveCommand/yarn
+=== RUN   TestDestructiveCommand/pnpm
+=== RUN   TestDestructiveCommand/make
+=== RUN   TestDestructiveCommand/prisma
+=== RUN   TestDestructiveCommand/git#01
+--- PASS: TestDestructiveCommand (0.00s)
+    --- PASS: TestDestructiveCommand/rm (0.00s)
+    --- PASS: TestDestructiveCommand/git (0.00s)
+    --- PASS: TestDestructiveCommand/docker (0.00s)
+    --- PASS: TestDestructiveCommand/terraform (0.00s)
+    --- PASS: TestDestructiveCommand/git.exe (0.00s)
+    --- PASS: TestDestructiveCommand/Remove-Item (0.00s)
+    --- PASS: TestDestructiveCommand/docker#01 (0.00s)
+    --- PASS: TestDestructiveCommand/go (0.00s)
+    --- PASS: TestDestructiveCommand/psql (0.00s)
+    --- PASS: TestDestructiveCommand/npm (0.00s)
+    --- PASS: TestDestructiveCommand/yarn (0.00s)
+    --- PASS: TestDestructiveCommand/pnpm (0.00s)
+    --- PASS: TestDestructiveCommand/make (0.00s)
+    --- PASS: TestDestructiveCommand/prisma (0.00s)
+    --- PASS: TestDestructiveCommand/git#01 (0.00s)
+=== RUN   TestScriptRunnerCheckpointClassification
+--- PASS: TestScriptRunnerCheckpointClassification (0.00s)
+=== RUN   TestSecretLeakDetectionAndStreamingRedaction
+--- PASS: TestSecretLeakDetectionAndStreamingRedaction (0.00s)
+=== RUN   TestRedact
+--- PASS: TestRedact (0.00s)
+=== RUN   TestTargetsTutelaState
+--- PASS: TestTargetsTutelaState (0.00s)
+=== RUN   TestDestructiveShellCommand
+=== RUN   TestDestructiveShellCommand/second_command_in_sequence
+=== RUN   TestDestructiveShellCommand/quoted_text_is_not_a_command
+=== RUN   TestDestructiveShellCommand/nested_shell
+=== RUN   TestDestructiveShellCommand/SQL_passed_to_client
+=== RUN   TestDestructiveShellCommand/PowerShell_remove
+=== RUN   TestDestructiveShellCommand/read_only_shell
+--- PASS: TestDestructiveShellCommand (0.00s)
+    --- PASS: TestDestructiveShellCommand/second_command_in_sequence (0.00s)
+    --- PASS: TestDestructiveShellCommand/quoted_text_is_not_a_command (0.00s)
+    --- PASS: TestDestructiveShellCommand/nested_shell (0.00s)
+    --- PASS: TestDestructiveShellCommand/SQL_passed_to_client (0.00s)
+    --- PASS: TestDestructiveShellCommand/PowerShell_remove (0.00s)
+    --- PASS: TestDestructiveShellCommand/read_only_shell (0.00s)
+PASS
+ok  	github.com/subhodip/tutela/internal/interceptor	0.446s
+=== RUN   TestIsDestructiveSQL
+=== RUN   TestIsDestructiveSQL/delete
+=== RUN   TestIsDestructiveSQL/truncate_after_comment
+=== RUN   TestIsDestructiveSQL/alter_after_line_break
+=== RUN   TestIsDestructiveSQL/delete_in_CTE
+=== RUN   TestIsDestructiveSQL/keyword_in_quoted_string
+=== RUN   TestIsDestructiveSQL/keyword_in_dollar_string
+=== RUN   TestIsDestructiveSQL/tagged_dollar_string
+=== RUN   TestIsDestructiveSQL/keyword_in_comment
+=== RUN   TestIsDestructiveSQL/read_only
+--- PASS: TestIsDestructiveSQL (0.00s)
+    --- PASS: TestIsDestructiveSQL/delete (0.00s)
+    --- PASS: TestIsDestructiveSQL/truncate_after_comment (0.00s)
+    --- PASS: TestIsDestructiveSQL/alter_after_line_break (0.00s)
+    --- PASS: TestIsDestructiveSQL/delete_in_CTE (0.00s)
+    --- PASS: TestIsDestructiveSQL/keyword_in_quoted_string (0.00s)
+    --- PASS: TestIsDestructiveSQL/keyword_in_dollar_string (0.00s)
+    --- PASS: TestIsDestructiveSQL/tagged_dollar_string (0.00s)
+    --- PASS: TestIsDestructiveSQL/keyword_in_comment (0.00s)
+    --- PASS: TestIsDestructiveSQL/read_only (0.00s)
+=== RUN   TestExtendedProtocolCheckpointOccursAtExecute
+--- PASS: TestExtendedProtocolCheckpointOccursAtExecute (0.00s)
+PASS
+ok  	github.com/subhodip/tutela/internal/proxy	0.413s
+=== RUN   TestEnvironmentKeyUsesOSKeyringWhenAvailable
+--- PASS: TestEnvironmentKeyUsesOSKeyringWhenAvailable (0.00s)
+=== RUN   TestEnvironmentKeyFallsBackToRestrictedFile
+--- PASS: TestEnvironmentKeyFallsBackToRestrictedFile (0.01s)
+=== RUN   TestAtomicPostgresRestoreResetsSchemasInsideOneTransaction
+--- PASS: TestAtomicPostgresRestoreResetsSchemasInsideOneTransaction (0.00s)
+=== RUN   TestAtomicPostgresRestoreCanRetainExistingSchemas
+--- PASS: TestAtomicPostgresRestoreCanRetainExistingSchemas (0.00s)
+=== RUN   TestCheckpointEncryptsEnvironmentAndRestoresFiles
+--- PASS: TestCheckpointEncryptsEnvironmentAndRestoresFiles (0.49s)
+=== RUN   TestExtractTarRejectsTraversal
+--- PASS: TestExtractTarRejectsTraversal (0.00s)
+=== RUN   TestArchiveStreamsEntriesInDeterministicOrder
+--- PASS: TestArchiveStreamsEntriesInDeterministicOrder (0.01s)
+=== RUN   TestCheckpointCaptureFailureLeavesNoTemporaryDirectory
+--- PASS: TestCheckpointCaptureFailureLeavesNoTemporaryDirectory (0.03s)
+PASS
+ok  	github.com/subhodip/tutela/internal/snapshot	1.382s
+=== RUN   TestCheckpointAndAuditPersistence
+--- PASS: TestCheckpointAndAuditPersistence (0.02s)
+=== RUN   TestResolveCheckpointByRowNumberAndIDPrefix
+--- PASS: TestResolveCheckpointByRowNumberAndIDPrefix (0.02s)
+=== RUN   TestPruneCheckpointsPreservesPinnedAndNewest
+--- PASS: TestPruneCheckpointsPreservesPinnedAndNewest (0.02s)
+PASS
+ok  	github.com/subhodip/tutela/internal/store	1.010s
+=== RUN   TestMascotContainsExactArt
+--- PASS: TestMascotContainsExactArt (0.00s)
+=== RUN   TestInteractiveScreensReturnCleanlyWithoutTTY
+--- PASS: TestInteractiveScreensReturnCleanlyWithoutTTY (0.00s)
+=== RUN   TestHeaderHasVersionVaultAndWorkingDirectory
+--- PASS: TestHeaderHasVersionVaultAndWorkingDirectory (0.00s)
+=== RUN   TestSnowMovesInStaggeredSteps
+--- PASS: TestSnowMovesInStaggeredSteps (0.00s)
+=== RUN   TestTimelineTableAndRestoreConfirmation
+--- PASS: TestTimelineTableAndRestoreConfirmation (0.00s)
+=== RUN   TestTimelineArtifactSummaryIncludesDatabase
+--- PASS: TestTimelineArtifactSummaryIncludesDatabase (0.00s)
+PASS
+ok  	github.com/subhodip/tutela/internal/ui	2.897s
+?   	github.com/subhodip/tutela/pkg/models	[no test files]

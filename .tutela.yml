@@ -1,0 +1,21 @@
+version: 1
+environment: local
+max_checkpoints: 50
+snow: true
+interactive_prompt: true
+exclude:
+    - .git
+    - .tutela
+    - .tutela.yml
+    - node_modules
+    - vendor
+    - dist
+    - build
+env_files:
+    - .env
+    - .env.*
+postgres_url: ""
+redis_address: ""
+redis_rdb_path: ""
+docker_volumes: []
+docker_helper_image: busybox:1.36
