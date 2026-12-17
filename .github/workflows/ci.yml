@@ -21,7 +21,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: go test -v -count=1 ./...
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: Verify static cross-compilation (CGO_ENABLED=0)
+        shell: bash
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /dev/null .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /dev/null .
+          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -o /dev/null .
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o /dev/null .
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o /dev/null .
+          CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -o /dev/null .
 
   postgres-integration:
     name: PostgreSQL recovery (Ubuntu)

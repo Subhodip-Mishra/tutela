@@ -3,17 +3,34 @@
 Tutela is a cross-platform Go CLI: a local-first time-machine & security
 firewall for AI coding agents.
 
-The current release version is `v0.1.0-beta` (shown by `tutela --version`).
+The current release version is `v0.2.0` (shown by `tutela version` and `tutela --version`).
+
+## One-Line Install
+
+Replace `YOUR_GITHUB_USER` (or set `TUTELA_REPO=<owner>/<repo>`):
+
+**macOS / Linux:**
+```sh
+curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USER/tutela/main/scripts/install.sh | sh
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/YOUR_GITHUB_USER/tutela/main/scripts/install.ps1 | iex
+```
+
+Both installers verify the release SHA-256 against `checksums.txt` before extracting, install to `~/.local/bin/tutela` (or `%LOCALAPPDATA%\tutela\bin\tutela.exe`), update user `PATH`, and run `tutela version`.
 
 ## Build and run
 
 ```powershell
 go build -o tutela.exe .
 .\tutela.exe init
-.\tutela.exe --version
+.\tutela.exe version
 .\tutela.exe checkpoint --label "before refactor"
-.\tutela.exe timeline --plain
-.\tutela.exe undo CHECKPOINT_ID
+.\tutela.exe timeline
+.\tutela.exe undo CHECKPOINT_ID --only=code --dry-run
+.\tutela.exe logs --verify
 .\tutela.exe doctor
 ```
 
@@ -214,5 +231,27 @@ restore; do not point the unencrypted local proxy at them.
 The SQL inspector is a conservative pure-Go tokenizer rather than a full
 PostgreSQL parser. Treat it as a guardrail, not a substitute for database
 permissions, backups, or review.
+
+## v0.2.0 Security & Collaboration Commands
+
+- **Tamper-evident Flight Recorder (`tutela logs`)**:
+  - Appends SHA-256 hash-chained JSONL events per project under `~/.tutela/logs/<project-id>.jsonl` with cross-platform file locking.
+  - `tutela logs --blocked --risk high|critical --since 24h --agent claude-code --limit 50`
+  - `tutela logs --verify` verifies the full SHA-256 chain (exit `0` if intact, non-zero naming the tampered line/seq).
+  - `tutela logs --export json|csv --out audit.csv` exports compliance reports.
+- **Selective Rollback & Blast-Radius Preview (`tutela undo`, `tutela timeline`)**:
+  - `tutela undo <id> --only=code|db|env` restores only workspace files, PostgreSQL/DB, or `.env*` files (always creating a safety checkpoint first).
+  - `tutela undo <id> --dry-run` previews exact file changes, key-only `.env` diffs, and affected DB tables/services without applying changes.
+  - `tutela timeline` supports `c` (code), `d` (db), `e` (env), `Enter` (full), and `p` (dry-run preview).
+  - High-risk hook commands and destructive proxy SQL automatically compute a `<50ms` blast-radius summary and store it in the Flight Recorder.
+- **Team Policy & Real-Time Alerts (`tutela policy`)**:
+  - `tutela policy init` creates a commented `.tutela-policy.yaml` defining `environment`, `blocked_commands`, `protected_files`, `sql_guard`, and async webhook `alerts` (`slack` | `discord` | `json`, 2s strict timeout, scrubbed payloads).
+  - `tutela policy check` validates policy YAML, `.tutela-policy.lock` SHA-256, and active agent hooks.
+  - `tutela policy sync <https-url> [--sha256 <hex>]` fetches and locks a remote team policy.
+- **Sanitized Snapshot Sharing (`tutela export`, `tutela import`)**:
+  - `tutela export <checkpoint-id> --out bug.tutela --sanitize` packages code + Postgres dump, replaces `.env*` secrets with key-only `.env.example` templates, and runs a final secret scan before writing.
+  - `tutela import bug.tutela` creates a safety checkpoint first and restores shared code + DB while preserving existing local `.env` secrets.
+- **Diagnostics (`tutela doctor`)**:
+  - Verifies binary metadata, SQLite state DB, OS keyring access, encryption key permissions, Git, `pg_dump`/`pg_restore`, installed hooks, Flight Recorder hash-chain integrity, and `.tutela-policy.yaml` validity.
 
 

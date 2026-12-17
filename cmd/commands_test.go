@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"testing"
+	"github.com/subhodip/tutela/internal/ui"
 )
 
 func TestCLIInitCheckpointStatusAndUndo(t *testing.T) {
@@ -90,7 +90,7 @@ func TestVersionFlagUsesSharedReleaseVersion(t *testing.T) {
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := strings.TrimSpace(output.String()), "tutela version v0.1.0-beta"; got != want {
+	if got, want := strings.TrimSpace(output.String()), "tutela version "+ui.Version; got != want {
 		t.Fatalf("--version = %q, want %q", got, want)
 	}
 }

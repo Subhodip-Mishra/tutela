@@ -2,12 +2,16 @@ package snapshot
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/subhodip/tutela/internal/config"
+	"github.com/subhodip/tutela/pkg/models"
 )
 
 func TestSelectiveRestoreIsolationAndDryRun(t *testing.T) {
@@ -101,5 +105,63 @@ func TestParsePGRestoreListTables(t *testing.T) {
 	tables := parsePGRestoreListTables(toc)
 	if strings.Join(tables, ",") != "app.orders,public.users" {
 		t.Fatalf("unexpected tables: %v", tables)
+	}
+}
+
+func TestSelectiveScopeWithRedisAndDockerArtifacts(t *testing.T) {
+	project := t.TempDir()
+	state := filepath.Join(t.TempDir(), "checkpoints")
+	if err := os.WriteFile(filepath.Join(project, "app.go"), []byte("package main // v1\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	mgr := Manager{Root: state}
+	cfg := config.Defaults()
+	cfg.RedisAddress = "127.0.0.1:6379"
+	cfg.DockerVolumes = []string{"pg-data"}
+	cp, artifacts, err := mgr.Create(context.Background(), project, "with-redis-docker", config.Defaults())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Attach synthetic redis-rdb and docker-volume artifacts inside checkpoint dir.
+	redisPath := filepath.Join(state, cp.ID, "redis.rdb")
+	if err := os.WriteFile(redisPath, []byte("REDIS0011"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	rSum := sha256.Sum256([]byte("REDIS0011"))
+	volPath := filepath.Join(state, cp.ID, "docker-volume.tar")
+	if err := os.WriteFile(volPath, []byte("tar"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	vSum := sha256.Sum256([]byte("tar"))
+	artifacts = append(artifacts,
+		models.SnapshotArtifact{CheckpointID: cp.ID, Kind: "redis-rdb", Path: redisPath, SHA256: hex.EncodeToString(rSum[:])},
+		models.SnapshotArtifact{CheckpointID: cp.ID, Kind: "docker-volume:" + base64.RawURLEncoding.EncodeToString([]byte("pg-data")), Path: volPath, SHA256: hex.EncodeToString(vSum[:])},
+	)
+
+	// --only=code succeeds even when redis-rdb is present, and never touches DB/Redis/Docker.
+	if err := os.WriteFile(filepath.Join(project, "app.go"), []byte("package main // v2\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := mgr.RestoreScope(context.Background(), cp, artifacts, project, cfg, ScopeCode, false); err != nil {
+		t.Fatalf("--only=code failed with redis/docker artifacts present: %v", err)
+	}
+	got, _ := os.ReadFile(filepath.Join(project, "app.go"))
+	if string(got) != "package main // v1\n" {
+		t.Fatalf("code not restored: %q", got)
+	}
+
+	// --only=db preserves existing Redis manual-restore refusal.
+	if err := mgr.RestoreScope(context.Background(), cp, artifacts, project, cfg, ScopeDB, false); err == nil || !strings.Contains(err.Error(), "Redis RDB") {
+		t.Fatalf("expected Redis manual-restore refusal on --only=db, got: %v", err)
+	}
+
+	// --dry-run --only=db lists both redis-rdb and docker-volume cleanly.
+	report, err := mgr.DryRun(context.Background(), cp, artifacts, project, cfg, ScopeDB, false)
+	if err != nil {
+		t.Fatalf("DryRun --only=db failed: %v", err)
+	}
+	if len(report.DBTargets) != 2 {
+		t.Fatalf("expected 2 DBTargets (redis-rdb + docker-volume), got %+v", report.DBTargets)
 	}
 }

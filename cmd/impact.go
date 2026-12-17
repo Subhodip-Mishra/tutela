@@ -7,11 +7,75 @@ import (
 	"strings"
 
 	"github.com/subhodip/tutela/internal/config"
+	"github.com/subhodip/tutela/internal/flight"
 	"github.com/subhodip/tutela/internal/interceptor"
 	"github.com/subhodip/tutela/internal/snapshot"
 	"github.com/subhodip/tutela/internal/ui"
 	"github.com/subhodip/tutela/pkg/models"
 )
+
+func resolveFlightProject(opts *options, candidate string) string {
+	if candidate == "" {
+		candidate = opts.project
+	}
+	if candidate == "" {
+		candidate = "."
+	}
+	abs, err := filepath.Abs(candidate)
+	if err != nil {
+		return candidate
+	}
+	return filepath.Clean(abs)
+}
+
+func recordFlightEvent(opts *options, input flight.EventInput) {
+	input.Project = resolveFlightProject(opts, input.Project)
+	if len(input.EnvPatterns) == 0 && input.Project != "" {
+		if cfg, err := projectConfig(input.Project); err == nil {
+			input.EnvPatterns = cfg.EnvFiles
+		}
+	}
+	state, err := stateRoot(opts)
+	if err != nil {
+		return
+	}
+	_, _ = flight.Append(state, input)
+}
+
+func toFlightBlastRadius(r *interceptor.BlastReport) *flight.BlastRadius {
+	if r == nil {
+		return nil
+	}
+	return &flight.BlastRadius{
+		Operation:      r.Operation,
+		EstimatedFiles: r.EstimatedFiles,
+		Targets:        append([]string(nil), r.Targets...),
+		Summary:        r.Summary,
+	}
+}
+
+func sqlRiskLevel(query string) string {
+	upper := strings.ToUpper(query)
+	if strings.Contains(upper, "DROP") || strings.Contains(upper, "TRUNCATE") {
+		return flight.RiskCritical
+	}
+	return flight.RiskHigh
+}
+
+func analyzeCommandImpact(project, shell, command string) *interceptor.BlastReport {
+	return interceptor.AnalyzeCommandBlastRadius(project, shell, command)
+}
+
+func analyzeSQLImpact(query string) *interceptor.BlastReport {
+	return interceptor.AnalyzeSQLBlastRadius(query)
+}
+
+func formatBlastWarningBanner(blast *interceptor.BlastReport, checkpointID string) string {
+	if blast != nil && blast.Summary != "" {
+		return fmt.Sprintf("Blast radius: %s · Checkpoint %s saved", blast.Summary, checkpointID)
+	}
+	return "Checkpoint " + checkpointID + " created"
+}
 
 func checkpointDiff(ctx context.Context, opts *options, project, checkpointID string, cfg config.Config) (models.Checkpoint, []models.SnapshotArtifact, []snapshot.FileChange, []string, error) {
 	db, err := openStore(opts)

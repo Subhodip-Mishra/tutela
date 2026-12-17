@@ -190,7 +190,7 @@ func (m Manager) restoreScope(ctx context.Context, cp models.Checkpoint, artifac
 	if err != nil {
 		return err
 	}
-	if err := validateSelectedArtifacts(m.Root, selected, cfg, scope); err != nil {
+	if err := validateSelectedArtifacts(m.Root, selected, cfg, scope, false); err != nil {
 		return err
 	}
 	for pass := 0; pass < 2; pass++ {

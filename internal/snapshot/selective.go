@@ -108,7 +108,7 @@ func (m Manager) DryRun(ctx context.Context, cp models.Checkpoint, artifacts []m
 	if err != nil {
 		return report, err
 	}
-	if err := validateSelectedArtifacts(root, selected, cfg, parsed); err != nil {
+	if err := validateSelectedArtifacts(root, selected, cfg, parsed, true); err != nil {
 		return report, err
 	}
 
@@ -176,6 +176,20 @@ func (m Manager) DryRun(ctx context.Context, cp models.Checkpoint, artifacts []m
 				Note:   "atomic schema reset & single-transaction replay",
 			})
 
+		case artifact.Kind == "redis-rdb":
+			target := cfg.RedisAddress
+			if target == "" {
+				target = cfg.RedisRDBPath
+			}
+			if target == "" {
+				target = "redis"
+			}
+			report.DBTargets = append(report.DBTargets, DBTargetSummary{
+				Kind:   "redis-rdb",
+				Target: target,
+				Note:   "manual restore required (live Redis restore is not automated)",
+			})
+
 		case strings.HasPrefix(artifact.Kind, "docker-volume:"):
 			encoded := strings.TrimPrefix(artifact.Kind, "docker-volume:")
 			volBytes, err := base64.RawURLEncoding.DecodeString(encoded)
@@ -226,19 +240,21 @@ func selectArtifactsForScope(artifacts []models.SnapshotArtifact, scope string) 
 	return selected, nil
 }
 
-func validateSelectedArtifacts(root string, artifacts []models.SnapshotArtifact, cfg config.Config, scope string) error {
+func validateSelectedArtifacts(root string, artifacts []models.SnapshotArtifact, cfg config.Config, scope string, dryRun bool) error {
 	for _, artifact := range artifacts {
 		switch {
-		case artifact.Kind == "redis-rdb" && (scope == ScopeAll || scope == ScopeDB):
-			return errors.New("Redis RDB snapshots are captured, but live Redis restore is not automated; stop Redis and restore the RDB using its configured data directory")
-		case artifact.Kind == "postgres" && cfg.PostgresURL == "":
+		case artifact.Kind == "redis-rdb":
+			if !dryRun && (scope == ScopeAll || scope == ScopeDB) {
+				return errors.New("Redis RDB snapshots are captured, but live Redis restore is not automated; stop Redis and restore the RDB using its configured data directory")
+			}
+		case artifact.Kind == "postgres" && cfg.PostgresURL == "" && !dryRun:
 			return errors.New("checkpoint contains PostgreSQL data but postgres_url is not configured")
-		case artifact.Kind == "postgres" && cfg.Environment == "prod":
+		case artifact.Kind == "postgres" && cfg.Environment == "prod" && !dryRun:
 			return errors.New("refusing to restore PostgreSQL while project environment is marked prod")
-		case strings.HasPrefix(artifact.Kind, "docker-volume:") && len(cfg.DockerVolumes) == 0:
+		case strings.HasPrefix(artifact.Kind, "docker-volume:") && len(cfg.DockerVolumes) == 0 && !dryRun:
 			return errors.New("checkpoint contains Docker volume data but no docker_volumes are configured")
 		case strings.HasPrefix(artifact.Kind, "docker-volume:"):
-			if cfg.Environment == "prod" {
+			if !dryRun && cfg.Environment == "prod" {
 				return errors.New("refusing to restore Docker volumes while project environment is marked prod")
 			}
 			encoded := strings.TrimPrefix(artifact.Kind, "docker-volume:")
@@ -246,7 +262,7 @@ func validateSelectedArtifacts(root string, artifacts []models.SnapshotArtifact,
 			if err != nil {
 				return fmt.Errorf("invalid Docker volume artifact kind: %w", err)
 			}
-			if !contains(cfg.DockerVolumes, string(volumeBytes)) {
+			if !dryRun && !contains(cfg.DockerVolumes, string(volumeBytes)) {
 				return fmt.Errorf("Docker volume %q from checkpoint is not configured for this project", string(volumeBytes))
 			}
 		case artifact.Kind != "project" && artifact.Kind != "environment" && artifact.Kind != "postgres":

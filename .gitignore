@@ -1,0 +1,7 @@
+﻿tutela
+tutela.exe
+work/
+.tutela/
+.tutela.yml
+.env
+.env.*

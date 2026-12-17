@@ -14,7 +14,12 @@ const mascotArt = `    ▄██████▄
   ████████████
   ██▀██▀▀██▀██`
 
-const Version = "v0.1.0-beta"
+// Build-time metadata injected via -ldflags during release builds.
+var (
+	Version   = "v0.2.0"
+	Commit    = "dev"
+	BuildDate = "unknown"
+)
 
 var (
 	mascotStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("42"))

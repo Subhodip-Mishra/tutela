@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -961,4 +962,17 @@ func newProxyCommand(opts *options) *cobra.Command {
 	cmd.Flags().StringVar(&listen, "listen", "127.0.0.1:5433", "proxy listen address")
 	cmd.Flags().StringVar(&target, "target", "", "PostgreSQL target host:port (defaults to config or 127.0.0.1:5432)")
 	return cmd
+}
+
+func newVersionCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "version",
+		Short: "Print Tutela version, build commit, build date, and Go runtime details",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			_, err := fmt.Fprintf(cmd.OutOrStdout(), "tutela %s\ncommit: %s\nbuilt:  %s\ngo:     %s (%s/%s)\n",
+				ui.Version, ui.Commit, ui.BuildDate, runtime.Version(), runtime.GOOS, runtime.GOARCH)
+			return err
+		},
+	}
 }

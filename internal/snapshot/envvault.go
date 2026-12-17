@@ -341,6 +341,15 @@ func CheckEnvironmentKey(stateRoot string) (string, error) {
 	return "", os.ErrNotExist
 }
 
+// CheckKeyringAvailability probes whether the native OS credential store is reachable.
+func CheckKeyringAvailability() error {
+	_, err := keyring.Get("Tutela CLI environment encryption", "tutela-doctor-probe")
+	if err == nil || errors.Is(err, keyring.ErrNotFound) {
+		return nil
+	}
+	return err
+}
+
 func extractTar(reader io.Reader, target string) error {
 	tr := tar.NewReader(reader)
 	root, err := filepath.Abs(target)

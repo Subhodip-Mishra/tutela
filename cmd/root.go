@@ -55,7 +55,7 @@ func newRoot() (*cobra.Command, error) {
 		newUndoCommand(opts), newDiffCommand(opts), newPinCommand(opts, true), newPinCommand(opts, false),
 		newStatusCommand(opts), newWrapCommand(opts), newProxyCommand(opts), newHookCommand(opts),
 		newLogsCommand(opts), newPolicyCommand(opts), newExportCommand(opts), newImportCommand(opts),
-		newConfirmCommand(), newReviewCommand(), newDoctorCommand(opts))
+		newVersionCommand(), newConfirmCommand(), newReviewCommand(), newDoctorCommand(opts))
 	return root, nil
 }
 

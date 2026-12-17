@@ -1,0 +1,80 @@
+version: 2
+
+project_name: tutela
+
+before:
+  hooks:
+    - go mod tidy
+    - go vet ./...
+
+builds:
+  - id: tutela
+    main: .
+    binary: tutela
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/subhodip/tutela/internal/ui.Version={{.Tag}}
+      - -X github.com/subhodip/tutela/internal/ui.Commit={{.ShortCommit}}
+      - -X github.com/subhodip/tutela/internal/ui.BuildDate={{.Date}}
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+  groups:
+    - title: "Features"
+      regexp: "^.*?feat(\\([[:word:]]+\\))??!?:.+$"
+      order: 0
+    - title: "Security & Hardening"
+      regexp: "^.*?(sec|security|harden)(\\([[:word:]]+\\))??!?:.+$"
+      order: 1
+    - title: "Bug Fixes"
+      regexp: "^.*?fix(\\([[:word:]]+\\))??!?:.+$"
+      order: 2
+    - title: "Other"
+      order: 999
+
+release:
+  draft: false
+  prerelease: auto
+  mode: replace
+  header: |
+    ## Tutela {{ .Tag }}
+
+    Install in one command (verify SHA-256 checksums automatically):
+    - **macOS / Linux**: `curl -fsSL https://raw.githubusercontent.com/{{ .Env.GITHUB_REPOSITORY }}/main/scripts/install.sh | sh`
+    - **Windows (PowerShell)**: `irm https://raw.githubusercontent.com/{{ .Env.GITHUB_REPOSITORY }}/main/scripts/install.ps1 | iex`
