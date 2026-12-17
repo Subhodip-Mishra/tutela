@@ -24,6 +24,7 @@ jobs:
       - run: go vet ./...
       - run: go test -race -count=1 ./...
       - name: Verify static cross-compilation (CGO_ENABLED=0)
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /dev/null .
@@ -62,5 +63,5 @@ jobs:
         with:
           node-version: 22
       - name: Install PostgreSQL client tools
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client-16
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - run: go test -v -count=1 ./...
